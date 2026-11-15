@@ -52,6 +52,17 @@ test('account checkout opens client selection and sends the saved client on conf
     assert.equal(reloads(), 1);
 });
 
+test('a root with subcategories allows choosing general services attached directly to the root', () => {
+    const { desk } = terminal();
+    const general = { id: 7, name: 'Montaj general' };
+    const specific = { id: 8, name: 'Montaj SUV' };
+    desk.categories = [{ id: 1, items: [general], children: [{ id: 2, items: [specific] }] }];
+    desk.selectRoot(1);
+    assert.deepEqual(desk.visibleItems(), [specific]);
+    desk.activeSubcategoryId = null;
+    assert.deepEqual(desk.visibleItems(), [general]);
+});
+
 test('a rejected completion keeps the saved order for retry without duplicating a work sheet', async () => {
     const { desk, customer, calls, alerts, reloads } = terminal({
         ok: false, data: { errors: { service_customer_id: ['Clientul nu mai este activ.'] } },

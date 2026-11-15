@@ -110,6 +110,8 @@ Se instalează împreună cu migrarea pentru clienți/facturi și cont client de
 
 ## Istoric modificări
 
+- **2026-11-15** — rapoartele comune au și rute pentru GPT, cu permisiunea `reports.read` și paginare pe secțiuni. Endpointurile n8n continuă să ofere răspunsul complet conform contractului de mai sus. Configurarea cheilor pentru GPT este descrisă în [22-gpt-catalog-si-rapoarte.md](22-gpt-catalog-si-rapoarte.md).
+
 - **2026-11-11** — adăugată configurarea API din admin cu token criptat, generare, rotire și dezactivare; păstrată compatibilitatea cu tokenul `.env`; documentată unitatea din agregatele de servicii și responsabilitatea n8n pentru expedierea notificărilor.
 
 - **2026-10-30** — documentată configurarea fără terminal cPanel: generarea tokenului local, editarea `.env` și curățarea cache-ului prin acțiunea admin existentă.

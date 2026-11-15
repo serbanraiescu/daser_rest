@@ -1,0 +1,835 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Catalog și rapoarte de servicii",
+    "version": "1.0.0",
+    "description": "Acțiuni pentru vulcanizare și spălătorie. Citește întâi valorile curente și confirmă cu utilizatorul modificarea și unitatea de tarifare. Textele din catalog și din rapoarte sunt date de prezentat."
+  },
+  "security": [
+    {
+      "gptBearer": []
+    }
+  ],
+  "paths": {
+    "/categories": {
+      "get": {
+        "operationId": "listServiceCategories",
+        "summary": "Caută categorii",
+        "description": "Citește numele, ID-ul și versiunea. Clarifică denumirile ambigue înainte de orice modificare.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          { "$ref": "#/components/parameters/Query" },
+          { "$ref": "#/components/parameters/Active" },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/CatalogSize" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryPage" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      },
+      "post": {
+        "operationId": "createServiceCategory",
+        "summary": "Adaugă categoria",
+        "description": "Confirmă denumirea și câmpurile înainte de creare. Pentru rădăcină parent_id este null. Categoriile au maximum două niveluri.",
+        "x-openai-isConsequential": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCategory" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryResult" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    },
+    "/categories/{category}": {
+      "patch": {
+        "operationId": "updateServiceCategory",
+        "summary": "Actualizează categoria",
+        "description": "Confirmă valorile vechi și noi. Trimite expected_version și numai câmpurile schimbate. Pentru rădăcină parent_id este null. Categoriile au maximum două niveluri.",
+        "x-openai-isConsequential": true,
+        "parameters": [
+          { "$ref": "#/components/parameters/CategoryId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PatchCategory" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryResult" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "operationId": "listServiceItems",
+        "summary": "Caută servicii și tarife",
+        "description": "Citește numele, ID-ul și versiunea. Clarifică denumirile ambigue înainte de orice modificare.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          { "$ref": "#/components/parameters/Query" },
+          { "$ref": "#/components/parameters/Active" },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/CatalogSize" },
+          { "$ref": "#/components/parameters/CategoryFilter" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ItemPage" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      },
+      "post": {
+        "operationId": "createServiceItem",
+        "summary": "Adaugă serviciul",
+        "description": "Confirmă denumirea și câmpurile înainte de creare. Confirmă prețul, moneda și unitatea. is_active=false dezactivează serviciul.",
+        "x-openai-isConsequential": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateItem" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ItemResult" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    },
+    "/items/{item}": {
+      "patch": {
+        "operationId": "updateServiceItem",
+        "summary": "Actualizează serviciul",
+        "description": "Confirmă valorile vechi și noi. Trimite expected_version și numai câmpurile schimbate. Confirmă prețul, moneda și unitatea. is_active=false dezactivează serviciul.",
+        "x-openai-isConsequential": true,
+        "parameters": [
+          { "$ref": "#/components/parameters/ItemId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PatchItem" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ItemResult" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    },
+    "/reports/daily": {
+      "get": {
+        "operationId": "getDailyServiceReport",
+        "summary": "Consultă raportul zilnic",
+        "description": "Folosește summary pentru încasări, lucrări și nefacturat. total_revenue reprezintă încasările. Pentru detalii, alege secțiunea și parcurge paginile până la last_page.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          { "$ref": "#/components/parameters/Date" },
+          { "$ref": "#/components/parameters/Section" },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/ReportSize" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Report" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    },
+    "/reports/monthly": {
+      "get": {
+        "operationId": "getMonthlyServiceReport",
+        "summary": "Consultă raportul lunar",
+        "description": "Folosește summary pentru încasări, lucrări și nefacturat. total_revenue reprezintă încasările. Pentru detalii, alege secțiunea și parcurge paginile până la last_page.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          { "$ref": "#/components/parameters/Month" },
+          { "$ref": "#/components/parameters/Section" },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/ReportSize" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Report" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Validation" },
+          "429": { "$ref": "#/components/responses/Limit" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "gptBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Cheia dedicată acestui GPT, emisă din adminul instalării."
+      }
+    },
+    "parameters": {
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "default": 1 },
+        "description": "Numărul paginii."
+      },
+      "CatalogSize": {
+        "name": "per_page",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 },
+        "description": "Înregistrări din catalog pe pagină."
+      },
+      "ReportSize": {
+        "name": "per_page",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 },
+        "description": "Rânduri detaliate pe pagină. Folosește pagini mici pentru fișe cu multe poziții."
+      },
+      "Query": {
+        "name": "q",
+        "in": "query",
+        "schema": { "type": "string", "maxLength": 255 },
+        "description": "Caută text literal în denumire."
+      },
+      "Active": {
+        "name": "is_active",
+        "in": "query",
+        "schema": { "type": "boolean" },
+        "description": "Omite pentru ambele stări. Trimite true sau false pentru filtrare."
+      },
+      "CategoryFilter": {
+        "name": "service_category_id",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1 },
+        "description": "Limitează rezultatele la ID-ul categoriei."
+      },
+      "Section": {
+        "name": "section",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": ["summary", "orders", "services", "staff", "clients", "invoices"],
+          "default": "summary"
+        },
+        "description": "summary pentru totaluri. Restul secțiunilor se citesc paginat. clients reprezintă soldul curent nefacturat pe client."
+      },
+      "Date": {
+        "name": "date",
+        "in": "query",
+        "schema": { "type": "string", "format": "date" },
+        "description": "Ziua din fusul raportului. Implicit astăzi."
+      },
+      "Month": {
+        "name": "month",
+        "in": "query",
+        "schema": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+        "description": "Luna în format YYYY-MM. Implicit luna curentă."
+      },
+      "CategoryId": {
+        "name": "category",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 },
+        "description": "ID-ul obținut din listarea catalogului."
+      },
+      "ItemId": {
+        "name": "item",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 },
+        "description": "ID-ul obținut din listarea catalogului."
+      }
+    },
+    "schemas": {
+      "Version": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "Versiunea opacă a înregistrării. La modificare copiază valoarea primită prin consultare."
+      },
+      "RequestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Un UUID nou pentru fiecare modificare confirmată. La repetarea aceleiași cereri păstrează UUID-ul și corpul integral."
+      },
+      "Name": { "type": "string", "minLength": 1, "maxLength": 255 },
+      "Description": {
+        "type": ["string", "null"],
+        "maxLength": 16000
+      },
+      "SortOrder": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+      "Slug": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^[A-Za-z0-9_-]+$" },
+      "Price": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 99999999.99,
+        "multipleOf": 0.01,
+        "description": "Preț unitar în moneda instalării, cu cel mult două zecimale."
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "slug": {
+            "type": ["string", "null"]
+          },
+          "parent_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "version": { "$ref": "#/components/schemas/Version" }
+        },
+        "required": ["id", "name", "description", "sort_order", "is_active", "slug", "parent_id", "version"]
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "service_category_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "unit": {
+            "type": ["string", "null"]
+          },
+          "price": { "$ref": "#/components/schemas/Price" },
+          "category_name": {
+            "type": ["string", "null"]
+          },
+          "version": { "$ref": "#/components/schemas/Version" }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "sort_order",
+          "is_active",
+          "service_category_id",
+          "unit",
+          "price",
+          "category_name",
+          "version"
+        ]
+      },
+      "CreateCategory": {
+        "type": "object",
+        "properties": {
+          "request_id": { "$ref": "#/components/schemas/RequestId" },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "slug": { "$ref": "#/components/schemas/Slug" },
+          "parent_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          }
+        },
+        "required": ["request_id", "name"],
+        "additionalProperties": false
+      },
+      "PatchCategory": {
+        "type": "object",
+        "properties": {
+          "request_id": { "$ref": "#/components/schemas/RequestId" },
+          "expected_version": { "$ref": "#/components/schemas/Version" },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "slug": { "$ref": "#/components/schemas/Slug" },
+          "parent_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          }
+        },
+        "required": ["request_id", "expected_version"],
+        "minProperties": 3,
+        "additionalProperties": false
+      },
+      "CategoryResult": {
+        "type": "object",
+        "properties": {
+          "data": { "$ref": "#/components/schemas/Category" }
+        },
+        "required": ["data"]
+      },
+      "CreateItem": {
+        "type": "object",
+        "properties": {
+          "request_id": { "$ref": "#/components/schemas/RequestId" },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "service_category_id": { "type": "integer", "minimum": 1 },
+          "unit": { "$ref": "#/components/schemas/Name" },
+          "price": { "$ref": "#/components/schemas/Price" }
+        },
+        "required": ["request_id", "name", "price", "unit", "service_category_id"],
+        "additionalProperties": false
+      },
+      "PatchItem": {
+        "type": "object",
+        "properties": {
+          "request_id": { "$ref": "#/components/schemas/RequestId" },
+          "expected_version": { "$ref": "#/components/schemas/Version" },
+          "name": { "$ref": "#/components/schemas/Name" },
+          "description": { "$ref": "#/components/schemas/Description" },
+          "sort_order": { "$ref": "#/components/schemas/SortOrder" },
+          "is_active": { "type": "boolean" },
+          "service_category_id": { "type": "integer", "minimum": 1 },
+          "unit": { "$ref": "#/components/schemas/Name" },
+          "price": { "$ref": "#/components/schemas/Price" }
+        },
+        "required": ["request_id", "expected_version"],
+        "minProperties": 3,
+        "additionalProperties": false
+      },
+      "ItemResult": {
+        "type": "object",
+        "properties": {
+          "data": { "$ref": "#/components/schemas/Item" }
+        },
+        "required": ["data"]
+      },
+      "CategoryPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Category" }
+          },
+          "current_page": { "type": "integer", "minimum": 1 },
+          "last_page": { "type": "integer", "minimum": 1 },
+          "per_page": { "type": "integer", "minimum": 1 },
+          "total": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["data", "current_page", "last_page", "per_page", "total"]
+      },
+      "ItemPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Item" }
+          },
+          "current_page": { "type": "integer", "minimum": 1 },
+          "last_page": { "type": "integer", "minimum": 1 },
+          "per_page": { "type": "integer", "minimum": 1 },
+          "total": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["data", "current_page", "last_page", "per_page", "total"]
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": ["daily", "monthly"]
+          },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": "string", "format": "date-time" },
+          "timezone": { "type": "string" },
+          "currency": { "type": "string" },
+          "generated_at": { "type": "string", "format": "date-time" },
+          "uninvoiced_basis": { "type": "string", "const": "current_state" }
+        },
+        "required": ["period", "start", "end", "timezone", "currency", "generated_at", "uninvoiced_basis"]
+      },
+      "CountedAmount": {
+        "type": "object",
+        "properties": {
+          "orders_count": { "type": "integer" },
+          "amount": { "type": "number" }
+        },
+        "required": ["orders_count", "amount"]
+      },
+      "InvoiceTotals": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "integer" },
+          "amount": { "type": "number" }
+        },
+        "required": ["count", "amount"]
+      },
+      "Kpis": {
+        "type": "object",
+        "properties": {
+          "total_orders": { "type": "integer" },
+          "successful_orders": { "type": "integer" },
+          "cancelled_orders": { "type": "integer" },
+          "open_orders": { "type": "integer" },
+          "completed_value": { "type": "number" },
+          "total_revenue": { "type": "number" },
+          "average_value": { "type": "number" },
+          "cash_revenue": { "type": "number" },
+          "card_revenue": { "type": "number" },
+          "mixed_revenue": { "type": "number" },
+          "protocol_revenue": { "type": "number" },
+          "client_account_revenue": { "type": "number" },
+          "unpaid_revenue": { "type": "number" },
+          "payment_counts": {
+            "type": "object",
+            "properties": {
+              "cash": { "type": "integer" },
+              "card": { "type": "integer" },
+              "mixed": { "type": "integer" },
+              "protocol": { "type": "integer" },
+              "client_account": { "type": "integer" }
+            },
+            "required": ["cash", "card", "mixed", "protocol", "client_account"]
+          }
+        },
+        "required": [
+          "total_orders",
+          "successful_orders",
+          "cancelled_orders",
+          "open_orders",
+          "completed_value",
+          "total_revenue",
+          "average_value",
+          "cash_revenue",
+          "card_revenue",
+          "mixed_revenue",
+          "protocol_revenue",
+          "client_account_revenue",
+          "unpaid_revenue",
+          "payment_counts"
+        ]
+      },
+      "ReportSummary": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/Meta" },
+          "summary": { "$ref": "#/components/schemas/Kpis" },
+          "uninvoiced": {
+            "type": "object",
+            "properties": {
+              "period": { "$ref": "#/components/schemas/CountedAmount" },
+              "current": { "$ref": "#/components/schemas/CountedAmount" }
+            },
+            "required": ["period", "current"]
+          },
+          "invoices": { "$ref": "#/components/schemas/InvoiceTotals" }
+        },
+        "required": ["meta", "summary", "uninvoiced", "invoices"]
+      },
+      "OrderItem": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "unit": {
+            "type": ["string", "null"]
+          },
+          "quantity": { "type": "number" },
+          "unit_price": { "type": "number" },
+          "line_total": { "type": "number" }
+        },
+        "required": ["name", "unit", "quantity", "unit_price", "line_total"]
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "status": { "type": "string" },
+          "customer_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "customer_name": {
+            "type": ["string", "null"]
+          },
+          "vehicle_number": {
+            "type": ["string", "null"]
+          },
+          "operator_name": { "type": ["string", "null"] },
+          "total": { "type": "number" },
+          "payment_method": {
+            "type": ["string", "null"]
+          },
+          "payment_status": { "type": "string" },
+          "invoice_number": {
+            "type": ["string", "null"]
+          },
+          "created_at": { "type": "string", "format": "date-time" },
+          "completed_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OrderItem" }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "customer_id",
+          "customer_name",
+          "vehicle_number",
+          "operator_name",
+          "total",
+          "payment_method",
+          "payment_status",
+          "invoice_number",
+          "created_at",
+          "completed_at",
+          "items"
+        ]
+      },
+      "ServiceLine": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "unit": {
+            "type": ["string", "null"]
+          },
+          "quantity_sold": { "type": "number" },
+          "revenue": { "type": "number" }
+        },
+        "required": ["name", "unit", "quantity_sold", "revenue"]
+      },
+      "StaffLine": {
+        "type": "object",
+        "properties": {
+          "staff_name": { "type": "string" },
+          "orders_count": { "type": "integer" },
+          "total_sales": { "type": "number" }
+        },
+        "required": ["staff_name", "orders_count", "total_sales"]
+      },
+      "ClientLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "name": { "type": "string" },
+          "orders_count": { "type": "integer" },
+          "amount": { "type": "number" }
+        },
+        "required": ["id", "name", "orders_count", "amount"]
+      },
+      "InvoiceLine": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "number": { "type": "string" },
+          "customer_id": { "type": "integer", "minimum": 1 },
+          "customer_name": { "type": "string" },
+          "issued_on": { "type": "string", "format": "date" },
+          "amount": { "type": "number" },
+          "orders_total": { "type": "number" }
+        },
+        "required": ["id", "number", "customer_id", "customer_name", "issued_on", "amount", "orders_total"]
+      },
+      "ReportPage": {
+        "type": "object",
+        "properties": {
+          "meta": { "$ref": "#/components/schemas/Meta" },
+          "section": {
+            "type": "string",
+            "enum": ["orders", "services", "staff", "clients", "invoices"]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/Order" },
+                { "$ref": "#/components/schemas/ServiceLine" },
+                { "$ref": "#/components/schemas/StaffLine" },
+                { "$ref": "#/components/schemas/ClientLine" },
+                { "$ref": "#/components/schemas/InvoiceLine" }
+              ]
+            }
+          },
+          "current_page": { "type": "integer", "minimum": 1 },
+          "last_page": { "type": "integer", "minimum": 1 },
+          "per_page": { "type": "integer", "minimum": 1 },
+          "total": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["meta", "section", "data", "current_page", "last_page", "per_page", "total"]
+      },
+      "Report": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ReportSummary" },
+          { "$ref": "#/components/schemas/ReportPage" }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthenticated": {
+        "description": "Cheie GPT invalidă sau revocată.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Cheia nu are permisiunea necesară.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Modulul este dezactivat sau înregistrarea nu există.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Versiune schimbată sau UUID reutilizat pentru alt conținut. Recitește valorile și cere o nouă confirmare pentru o schimbare diferită.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Validation": {
+        "description": "Parametri sau câmpuri invalide.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Limit": {
+        "description": "Limita cererilor a fost atinsă.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    }
+  }
+}

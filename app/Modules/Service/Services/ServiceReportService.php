@@ -51,8 +51,32 @@ class ServiceReportService
             });
     }
 
-    public function build(CarbonInterface $start, CarbonInterface $end, ?int $staffId = null, bool $includeHistory = true): array
+    public function build(
+        CarbonInterface $start,
+        CarbonInterface $end,
+        ?int $staffId = null,
+        bool $includeHistory = true,
+        ?string $section = null,
+        int $page = 1,
+        int $perPage = 10,
+    ): array
     {
+        // Full reports include all breakdowns. GPT Actions fetch one page of the requested breakdown.
+        $pagination = [];
+        $readRows = function (string $name, $query) use ($section, $page, $perPage, &$pagination) {
+            if ($section === null) {
+                return $query->get();
+            }
+            if ($section !== $name) {
+                return collect();
+            }
+            $result = $query->paginate($perPage, page: $page);
+            $pagination = [
+                'current_page' => $result->currentPage(), 'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage(), 'total' => $result->total(),
+            ];
+            return $result->getCollection();
+        };
         $orders = $this->ordersForPeriod($start, $end, $staffId);
         $completed = (clone $orders)->where('status', 'completed');
         $completedCount = (clone $completed)->count();
@@ -69,14 +93,18 @@ class ServiceReportService
         }
         $collected = $this->money($paymentAmounts['cash'] + $paymentAmounts['card'] + $paymentAmounts['mixed']);
 
-        $services = DB::table('service_order_items')
+        $services = $readRows('services', DB::table('service_order_items')
             ->whereIn('service_order_id', (clone $completed)->select('id'))
             ->select('name', 'unit', DB::raw('SUM(quantity) as quantity_sold'), DB::raw('SUM(line_total) as revenue'))
-            ->groupBy('name', 'unit')->orderByDesc('quantity_sold')->get();
+            ->groupBy('name', 'unit')->orderByDesc('quantity_sold')->orderBy('name')->orderBy('unit'))
+            ->each(function ($row) {
+                $row->quantity_sold = (float) $row->quantity_sold;
+                $row->revenue = $this->money($row->revenue);
+            });
 
-        $staff = (clone $completed)->with('staff:id,name')
+        $staff = $readRows('staff', (clone $completed)->with('staff:id,name')
             ->select('staff_member_id', DB::raw('COUNT(*) as orders_count'), DB::raw('SUM(total) as total_sales'))
-            ->groupBy('staff_member_id')->orderByDesc('total_sales')->get()
+            ->groupBy('staff_member_id')->orderByDesc('total_sales')->orderBy('staff_member_id'))
             ->map(fn ($row) => (object) [
                 'staff_name' => $row->staff?->name ?? 'Nespecificat',
                 'orders_count' => (int) $row->orders_count,
@@ -86,9 +114,9 @@ class ServiceReportService
         $pending = ServiceOrder::uninvoiced()
             ->when($staffId !== null, fn (Builder $query) => $query->where('staff_member_id', $staffId));
         $periodPending = (clone $completed)->where('payment_method', 'client_account')->whereNull('service_invoice_id');
-        $clients = (clone $pending)->with('customer:id,name')
+        $clients = $readRows('clients', (clone $pending)->with('customer:id,name')
             ->select('service_customer_id', DB::raw('COUNT(*) as orders_count'), DB::raw('SUM(total) as amount'))
-            ->groupBy('service_customer_id')->orderBy('service_customer_id')->get()
+            ->groupBy('service_customer_id')->orderBy('service_customer_id'))
             ->map(fn ($row) => [
                 'id' => $row->service_customer_id,
                 'name' => $row->customer?->name ?? 'Client indisponibil',
@@ -97,12 +125,16 @@ class ServiceReportService
             ])->all();
 
         // A multi-order invoice is counted once. Staff reports do not allocate invoices between operators.
-        $invoices = $staffId === null
-            ? ServiceInvoice::whereBetween('issued_on', [$start->format('Y-m-d'), $end->format('Y-m-d')])->orderBy('issued_on')->orderBy('id')->get()
-            : collect();
+        $invoiceQuery = ServiceInvoice::where('issued_on', '>=', $start->toDateString())
+            ->where('issued_on', '<', $end->copy()->addDay()->toDateString());
+        $invoices = $staffId === null ? $readRows('invoices', (clone $invoiceQuery)->orderBy('issued_on')->orderBy('id')) : collect();
+        $invoiceSummary = $section === 'summary' && $staffId === null
+            ? $invoiceQuery->selectRaw('COUNT(*) AS invoice_count, SUM(amount) AS invoice_amount')->first()
+            : null;
         $settings = CompanySetting::first();
 
         return [
+            'pagination' => $pagination,
             'meta' => [
                 'start' => $start->toIso8601String(),
                 'end' => $end->toIso8601String(),
@@ -133,8 +165,8 @@ class ServiceReportService
                 'clients' => $clients,
             ],
             'invoices' => [
-                'count' => $invoices->count(),
-                'amount' => $this->money($invoices->sum('amount')),
+                'count' => (int) ($invoiceSummary->invoice_count ?? $invoices->count()),
+                'amount' => $this->money($invoiceSummary->invoice_amount ?? $invoices->sum('amount')),
                 'records' => $invoices->map(fn ($invoice) => [
                     'id' => $invoice->id,
                     'number' => $invoice->number,

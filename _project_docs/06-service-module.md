@@ -178,6 +178,10 @@ API-ul zilnic/lunar și configurarea n8n sunt descrise în [21-api-rapoarte-n8n.
 
 Serviciile prestate sunt grupate după denumire și unitatea salvată pe fișă. Aceeași denumire cu unități diferite produce rânduri distincte, pentru a păstra cantitățile în m² și bucăți. Unitatea apare în agregatele API, raportul admin și printurile admin/operator. Detaliile unei fișe din raportul admin afișează `line_total` și totalul salvate, cu aceeași rotunjire ca în fișă.
 
+## Administrarea catalogului prin GPT
+
+Pagina `Admin → Configurare → Acces GPT pentru servicii` emite chei cu permisiuni pentru consultarea ofertei, modificarea ei și citirea rapoartelor. GPT-ul poate crea sau actualiza categorii, servicii și tarife, inclusiv starea activă și ordinea de afișare. Terminalul citește oferta actuală la încărcare. Dacă o categorie principală conține servicii proprii și subcategorii active, selectorul „Servicii generale” oferă acces la pozițiile categoriei principale. Jurnalul din admin identifică cheia și modificarea efectuată. Configurarea și contractul API sunt descrise în [22-gpt-catalog-si-rapoarte.md](22-gpt-catalog-si-rapoarte.md).
+
 ## Verificare automată
 
 Verificat local cu PHP 8.4, folosind SQLite în memorie și întregul istoric real de migrări. Datele configurate în `.env` nu sunt folosite sau resetate de testele modulului.
@@ -196,6 +200,8 @@ Extinderea din noiembrie este verificată prin 12 teste JavaScript pentru termin
 Nu a fost efectuat un test concurent pe MySQL/MariaDB și nu a fost actualizată baza de date a clienților. Blocarea de rânduri este implementată în tranzacții pentru mediul de producție; testele SQLite verifică rezultatele și validările, fără să reproducă blocările MySQL.
 
 ## Istoric modificări
+
+- **2026-11-15** — adăugat accesul GPT la catalog și rapoarte cu chei proprii, confirmarea versiunii înregistrărilor și jurnal de modificări. Documentată vizibilitatea serviciilor atașate direct categoriilor principale.
 
 - **2026-11-11** — adăugate cele nouă tarife cerute, subcategoria Covoare și introducerea suprafeței cu virgulă sau punct. Documentate migrarea aditivă, rotunjirea la bani, sincronizarea tarifului la salvare și agregarea rapoartelor după denumire și unitate.
 

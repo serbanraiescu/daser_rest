@@ -1,6 +1,6 @@
 # Documentația tehnică `daser_rest`
 
-Acest director descrie starea reală a aplicației, actualizată la 11 noiembrie 2026. Codul aplicației este sursa de adevăr. Directoarele `vendor/` și `public/js/filament/` conțin dependențe sau asset-uri publicate și nu sunt tratate drept logică proprie.
+Acest director descrie starea reală a aplicației, actualizată la 15 noiembrie 2026. Codul aplicației este sursa de adevăr. Directoarele `vendor/` și `public/js/filament/` conțin dependențe sau asset-uri publicate și nu sunt tratate drept logică proprie.
 
 ## Ordinea recomandată de lectură
 
@@ -25,6 +25,7 @@ Acest director descrie starea reală a aplicației, actualizată la 11 noiembrie
 19. [19-meniu-multilingv-si-import-complet.md](19-meniu-multilingv-si-import-complet.md) — RO/EN/DE/IT/FR și formatul unic pentru mâncare/băuturi.
 20. [20-galerii-evenimente-si-recenzii-google.md](20-galerii-evenimente-si-recenzii-google.md) — albume foto, evenimente și secțiunea Google fără API.
 21. [21-api-rapoarte-n8n.md](21-api-rapoarte-n8n.md) — API-ul autentificat pentru rapoarte zilnice/lunare de vulcanizare și configurarea notificărilor n8n.
+22. [22-gpt-catalog-si-rapoarte.md](22-gpt-catalog-si-rapoarte.md) — conectarea GPT-ului privat la catalogul și rapoartele de vulcanizare și spălătorie, confirmarea modificărilor și jurnalul din admin.
 
 ## Convenții de stare
 
@@ -38,6 +39,8 @@ Acest director descrie starea reală a aplicației, actualizată la 11 noiembrie
 Catalogul include clasele și metodele proprii din `app/`, rutele din `routes/`, seederele, factory-urile și funcțiile JavaScript/Alpine din `resources/views/`. Metodele standard `up()`/`down()` ale migrațiilor sunt inventariate pe fișier în documentul 16. Callback-urile anonime din configurările Filament sunt explicate în cadrul metodei publice care le conține. Nu sunt reproduse funcțiile framework-ului din `vendor/` și nici bundle-urile Filament publicate în `public/`.
 
 ## Istoric modificări
+
+- **2026-11-15** — documentate API-ul și schema OpenAPI pentru GPT-ul privat al clientului, administrarea cheilor și citirea rapoartelor pe secțiuni.
 
 - **2026-11-11** — documentate tarifele suplimentare de vulcanizare și covoare, cantitățile în m² și configurarea din admin a API-ului pentru n8n. Trimiterea notificărilor se configurează ulterior în n8n.
 

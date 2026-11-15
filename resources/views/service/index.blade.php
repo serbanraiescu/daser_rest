@@ -228,6 +228,9 @@ function serviceDesk(categories, openOrders, customers) {
             </div>
 
             <div class="mt-3 flex gap-2 overflow-x-auto pb-2" x-show="subcategories().length">
+                <button type="button" x-show="activeRoot()?.items?.length" @click="activeSubcategoryId = null"
+                    class="min-h-14 shrink-0 rounded-xl border-2 px-5 py-3 text-base font-black"
+                    :class="activeSubcategoryId === null ? 'border-amber-500 bg-amber-400 text-slate-950' : 'border-slate-300 bg-white text-slate-700'">Servicii generale</button>
                 <template x-for="category in subcategories()" :key="category.id">
                     <button type="button" @click="activeSubcategoryId = category.id" class="min-h-14 shrink-0 rounded-xl border-2 px-5 py-3 text-base font-black" :class="activeSubcategoryId === category.id ? 'border-amber-500 bg-amber-400 text-slate-950' : 'border-slate-300 bg-white text-slate-700'" x-text="category.name"></button>
                 </template>

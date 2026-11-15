@@ -21,9 +21,15 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->shouldRenderJsonWhen(fn ($request, $exception) => $request->is('api/v1/service/reports/*') || $request->expectsJson());
+        $exceptions->shouldRenderJsonWhen(fn ($request, $exception) => $request->is('api/v1/service/reports/*', 'api/v1/service/gpt/*') || $request->expectsJson());
         $exceptions->respond(function ($response) {
-            if (request()->is('api/v1/service/reports/*')) {
+            if (request()->is('api/v1/service/gpt/*') && $response instanceof \Illuminate\Http\JsonResponse) {
+                $public = $response->isServerError()
+                    ? ['message' => 'Operația nu a putut fi finalizată. Reîncearcă folosind același request_id pentru o modificare.']
+                    : \Illuminate\Support\Arr::only($response->getData(true), ['message', 'errors']);
+                $response->setData($public);
+            }
+            if (request()->is('api/v1/service/reports/*', 'api/v1/service/gpt/*')) {
                 $response->headers->set('Cache-Control', 'no-store, private');
             }
             return $response;
