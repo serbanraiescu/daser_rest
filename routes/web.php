@@ -15,6 +15,7 @@ Route::get('/gdpr', [\App\Http\Controllers\PageController::class, 'gdpr'])->name
 Route::get('/politica-de-confidentialitate', [\App\Http\Controllers\PageController::class, 'privacy'])->name('privacy');
 Route::get('/galerie-evenimente', [\App\Http\Controllers\PageController::class, 'gallery'])->name('gallery');
 Route::get('/menu', [\App\Modules\Public\Http\Controllers\MenuController::class, 'index'])->name('menu.index');
+Route::get('/alergeni', \App\Modules\Public\Http\Controllers\AllergenController::class)->name('allergens');
 
 // Licensing Routes
 Route::prefix('setup/license')->group(function () {

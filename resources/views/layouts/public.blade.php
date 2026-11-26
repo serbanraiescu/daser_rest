@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $settings->site_name ?? 'Daser Restaurant' }}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('public.partials.allergen-styles')
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -82,6 +83,7 @@
                         <li><a href="{{ route('terms') }}" class="text-gray-400 hover:text-primary transition-colors">Termeni și Condiții</a></li>
                         <li><a href="{{ route('gdpr') }}" class="text-gray-400 hover:text-primary transition-colors">GDPR</a></li>
                         <li><a href="{{ route('privacy') }}" class="text-gray-400 hover:text-primary transition-colors">Confidențialitate</a></li>
+                        <li><a href="{{ route('allergens') }}" data-allergen-trigger lang="ro" class="text-gray-400 hover:text-primary transition-colors">Alergeni</a></li>
                     </ul>
                 </div>
                 <div>
@@ -110,5 +112,6 @@
              </div>
         </div>
     </footer>
+    @include('public.partials.allergen-dialog')
 </body>
 </html>

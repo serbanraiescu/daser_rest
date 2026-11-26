@@ -32,10 +32,10 @@
         </div>
     </div>
 
-    <!-- Menus Tabs (Sticky at top-0) -->
-    <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm transition-all duration-300">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-center space-x-8 py-4 overflow-x-auto no-scrollbar">
+    <!-- Menu navigation stays below the fixed site header. -->
+    <div class="public-menu-toolbar bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3 h-full">
+            <div class="flex flex-1 min-w-0 space-x-8 py-4 overflow-x-auto no-scrollbar" role="group" aria-label="Meniuri">
                 @foreach($menus as $menu)
                     <button 
                         @click="setActiveMenu({{ $menu->id }})"
@@ -46,6 +46,7 @@
                     </button>
                 @endforeach
             </div>
+            <a href="{{ route('allergens') }}" data-allergen-trigger lang="ro" class="allergen-menu-link"><span aria-hidden="true">ⓘ</span> Alergeni</a>
         </div>
     </div>
 
@@ -59,13 +60,13 @@
                         <p class="text-gray-500 text-lg">{{ __('No items available in this menu yet.') }}</p>
                     </div>
                 @else
-                    <!-- Category Tabs (Sticky under the menu tabs at top-14 / top-[56px]) -->
+                    <!-- Category navigation stays below the site header and menu toolbar. -->
                     @include('public.menu.parts.category-tabs', ['menu' => $menu])
 
                     <!-- Categories and Products -->
                     <div class="space-y-12 sm:space-y-16 mt-6">
                         @foreach($menu->categories as $category)
-                            <div id="cat-{{ $category->id }}" class="scroll-mt-36">
+                            <div id="cat-{{ $category->id }}" class="public-menu-category">
                                 <!-- Category Title (Compact) -->
                                 <div class="mb-6">
                                     <h2 class="text-xl sm:text-2xl font-black text-gray-900 border-b border-gray-150/60 pb-2 flex items-center justify-between">
@@ -194,6 +195,8 @@
                         </div>
 
                         <!-- Variations -->
+                        <a href="{{ route('allergens') }}" data-allergen-trigger lang="ro" class="allergen-product-link">Informații despre alergeni</a>
+
                         <template x-if="selectedProduct?.variations && selectedProduct.variations.length > 0">
                             <div>
                                 <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2">{{ __('Choose Variation') }}</h4>
@@ -386,7 +389,6 @@
 
 </div>
 
-<script src="//unpkg.com/alpinejs" defer></script>
 <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

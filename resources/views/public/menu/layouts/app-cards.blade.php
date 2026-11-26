@@ -52,13 +52,14 @@
                         @endif
 
                         @if(($settings->enable_allergens ?? true) && $product->allergenRelations->isNotEmpty())
-                            <div class="flex gap-1 ml-1">
+                            <div class="flex flex-wrap gap-1 ml-1">
                                 @foreach($product->allergenRelations as $allergen)
                                     <span class="px-1.5 py-0.5 bg-red-50 text-red-600 rounded text-[9px] font-bold border border-red-100 uppercase">{{ $allergen->name }}</span>
                                 @endforeach
                             </div>
                         @endif
                     </div>
+                    @include('public.menu.parts.allergen-link', ['product' => $product])
                 </div>
 
                 <!-- Footer actions -->
